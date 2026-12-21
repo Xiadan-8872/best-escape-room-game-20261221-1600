@@ -5,87 +5,204 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Ninth Bell Archive — an escape room</title>
 <style>
-  * { box-sizing: border-box; margin: 0; }
-  body { background: #0b0e1a; color: #e8e0c8; font-family: Georgia, 'Times New Roman', serif;
-         min-height: 100vh; display: flex; justify-content: center; padding: 18px; }
-  #app { width: min(1060px, 100%); }
-  header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-  h1 { font-size: 30px; letter-spacing: 1px; color: #f3d98b; text-shadow: 0 0 24px rgba(243,217,139,.35); }
-  h1 small { display: block; font-size: 13px; color: #9aa3c0; letter-spacing: 3px; text-transform: uppercase; }
-  #meta { text-align: right; font-size: 15px; color: #c9c2a8; }
-  #objective { color: #f3d98b; font-style: italic; }
-  #sceneWrap { position: relative; margin-top: 14px; border: 1px solid #3a4066; border-radius: 14px;
-               overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.6); aspect-ratio: 16/9.4; background: #141830; }
-  #scene { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hotspot { position: absolute; transform: translate(-50%,-50%); background: rgba(11,14,26,.72);
-             color: #f3d98b; border: 1px solid rgba(243,217,139,.55); border-radius: 999px;
-             padding: 6px 12px; font: 14px Georgia, serif; cursor: pointer; white-space: nowrap;
-             transition: all .15s; backdrop-filter: blur(2px); }
-  .hotspot:hover { background: rgba(243,217,139,.92); color: #1a1405; box-shadow: 0 0 18px rgba(243,217,139,.6); }
-  .hotspot::before { content: '✦ '; opacity: .8; }
-  #roomName { position: absolute; left: 16px; top: 12px; font-size: 15px; letter-spacing: 4px;
-              text-transform: uppercase; color: rgba(232,224,200,.85); text-shadow: 0 2px 8px #000; }
-  #below { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-top: 14px; }
-  @media (max-width: 760px) { #below { grid-template-columns: 1fr; } }
-  .panel { background: #12162c; border: 1px solid #2c3257; border-radius: 12px; padding: 14px 16px; }
-  .panel h2 { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #9aa3c0; margin-bottom: 10px; }
-  #log { height: 148px; overflow-y: auto; font-size: 15.5px; line-height: 1.5; }
-  #log p { margin-bottom: 7px; }
-  #log p:last-child { color: #f3d98b; }
-  #satchel { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; }
-  .item { background: #1b2142; border: 1px solid #3a4066; border-radius: 10px; padding: 7px 11px;
-          font-size: 14.5px; cursor: pointer; color: #e8e0c8; font-family: inherit; }
-  .item.sel { border-color: #f3d98b; box-shadow: 0 0 12px rgba(243,217,139,.45); }
-  .empty { color: #7c84a8; font-style: italic; font-size: 14.5px; }
-  #controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
-  #code { background: #0b0e1a; border: 1px solid #3a4066; color: #f3d98b; border-radius: 8px;
-          padding: 8px 10px; font: 18px 'Courier New', monospace; width: 120px; letter-spacing: 4px; text-align: center; }
-  button.act { background: #2a2f52; color: #e8e0c8; border: 1px solid #4a5178; border-radius: 8px;
-               padding: 8px 14px; font: 15px Georgia, serif; cursor: pointer; }
-  button.act:hover { background: #f3d98b; color: #1a1405; }
-  #levers { display: none; gap: 7px; margin-top: 12px; flex-wrap: wrap; }
-  .lever { width: 52px; height: 52px; font-size: 24px; border-radius: 10px; background: #1b2142;
-           color: #f3d98b; border: 1px solid #4a5178; cursor: pointer; }
-  .lever:hover { background: #f3d98b; color: #1a1405; }
-  #win { position: absolute; inset: 0; display: none; place-items: center; text-align: center;
-         background: radial-gradient(ellipse at center, rgba(20,24,48,.55), rgba(5,6,14,.92)); }
-  #win .card { padding: 30px 44px; }
-  #win h2 { font-size: 42px; color: #f3d98b; margin-bottom: 10px; }
-  #win p { font-size: 18px; line-height: 1.6; }
-  footer { margin-top: 14px; color: #7c84a8; font-size: 13.5px; text-align: center; }
+  :root{
+    --ink:#f0e6cf; --dim:#c8b98f; --brass:#c9a44a; --panel:#221a10; --panel2:#2e2314;
+    --line:#5a4520; --good:#9fd8a8; --bad:#e88a7a; --bg:#14100a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:Georgia,'Iowan Old Style','Times New Roman',serif;}
+  #app{display:flex;flex-direction:column;height:100vh;max-width:1280px;margin:0 auto}
+  header{display:flex;align-items:center;gap:16px;padding:8px 16px;
+    background:linear-gradient(#2e2314,#221a10);border-bottom:2px solid var(--line)}
+  header h1{font-size:21px;margin:0;letter-spacing:.04em;color:var(--brass);white-space:nowrap}
+  header .sub{font-size:12px;color:var(--dim);font-style:italic}
+  .stat{margin-left:auto;text-align:center;min-width:74px}
+  .stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+  .stat span{font-size:10px;letter-spacing:.14em;color:var(--dim)}
+  .stat + .stat{margin-left:0}
+  button{font:inherit;cursor:pointer;background:var(--panel2);color:var(--ink);
+    border:1.6px solid var(--line);border-radius:8px;padding:7px 13px}
+  button:hover{border-color:var(--brass)}
+  button:focus-visible,.hotspot:focus-visible,.inv-item:focus-visible{outline:3px solid #ffe9b0;outline-offset:2px}
+  main{flex:1;display:flex;gap:12px;padding:12px;min-height:0}
+  #stage{position:relative;flex:1;min-width:0;background:#000;border:2px solid var(--line);
+    border-radius:12px;overflow:hidden}
+  #scene{position:absolute;inset:0}
+  #scene svg{width:100%;height:100%;display:block}
+  .hotspot{cursor:pointer}
+  .hotspot .hit{fill:transparent;stroke:transparent;stroke-width:2.4}
+  .hotspot:hover .hit,.hotspot:focus .hit{stroke:#ffe9b0;fill:rgba(255,233,176,.07)}
+  .prop-label{fill:#e8d9a8;font-size:13px;letter-spacing:.16em;text-anchor:middle;
+    paint-order:stroke;stroke:rgba(0,0,0,.65);stroke-width:3px;font-family:Georgia,serif}
+  .nav-label{fill:#ffe9b0;font-size:13px;letter-spacing:.12em;text-anchor:middle;font-family:Georgia,serif}
+  .plaque rect{fill:#6d5320;stroke:#c9a44a;stroke-width:1.6}
+  .plaque text{fill:#ffe9b0;font-size:13px;text-anchor:middle;font-family:Georgia,serif}
+  .weight-num{fill:#e8edf2;font-size:26px;font-weight:bold;text-anchor:middle;font-family:Georgia,serif}
+  .dial-num{fill:#9fd8a8;font-size:17px;text-anchor:middle;font-family:Georgia,serif}
+  .bell-letter{fill:#ffe9b0;font-size:17px;font-weight:bold;text-anchor:middle;font-family:Georgia,serif}
+  .plaque-text{fill:#e8edf2;font-size:9px;letter-spacing:.06em;text-anchor:middle;font-family:Georgia,serif}
+  .flame{animation:flick 1.1s ease-in-out infinite alternate;transform-origin:center}
+  .hearth{animation:flick .8s ease-in-out infinite alternate}
+  @keyframes flick{from{opacity:.75}to{opacity:1}}
+  .gear{animation:sway 9s ease-in-out infinite alternate}
+  @keyframes sway{from{transform:rotate(calc(var(--rot) - 4deg))}to{transform:rotate(calc(var(--rot) + 4deg))}}
+  .big-bell{transition:transform .18s}
+  .hotspot:active .big-bell{transform:rotate(5deg)}
+  aside{width:288px;display:flex;flex-direction:column;gap:10px;min-height:0}
+  .card{background:var(--panel);border:1.6px solid var(--line);border-radius:12px;padding:10px 12px}
+  .card h2{margin:0 0 6px;font-size:12px;letter-spacing:.18em;color:var(--brass)}
+  #objective{font-size:16.5px;line-height:1.35}
+  #room-name{font-size:12px;color:var(--dim);letter-spacing:.1em;margin-bottom:2px}
+  #inventory{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;min-height:64px}
+  .inv-item{background:var(--panel2);border:1.6px solid var(--line);border-radius:9px;
+    padding:6px 2px 4px;text-align:center;cursor:pointer;color:var(--ink);font:inherit}
+  .inv-item .ico{font-size:24px;display:block;line-height:1.15}
+  .inv-item .nm{font-size:9.5px;letter-spacing:.02em;color:var(--dim);display:block}
+  .inv-item.selected{border-color:#ffe9b0;background:#43331a;box-shadow:0 0 0 2px rgba(255,233,176,.35)}
+  .inv-empty{grid-column:1/-1;color:var(--dim);font-style:italic;font-size:13.5px;align-self:center}
+  #combine-hint{font-size:12px;color:var(--dim);margin-top:7px;min-height:15px}
+  #journal-card{flex:1;display:flex;flex-direction:column;min-height:0}
+  #journal{flex:1;overflow-y:auto;font-size:14.5px;line-height:1.45;padding-right:4px}
+  #journal p{margin:0 0 8px}
+  #journal p:last-child{color:#ffe9b0}
+  #journal p.hint{color:#a8c8e8}
+  .row{display:flex;gap:8px}
+  .row button{flex:1}
+  #rooms{display:flex;gap:8px;padding:0 12px 12px}
+  #rooms button{flex:1;padding:9px}
+  #rooms button[aria-current="true"]{background:#43331a;border-color:var(--brass);color:#ffe9b0}
+  #rooms button:disabled{opacity:.42;cursor:not-allowed}
+  /* lock panels dock inside the stage so the room stays in frame */
+  .lock-panel{position:absolute;top:50%;right:22px;transform:translateY(-50%);
+    width:252px;background:linear-gradient(#2b3440,#18222a);border:2.4px solid var(--brass);
+    border-radius:16px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.65);z-index:5}
+  .lock-panel[hidden]{display:none}
+  .lock-panel h2{margin:0 0 4px;font-size:17px;color:#ffe9b0;letter-spacing:.05em}
+  .lock-panel p{margin:0 0 12px;font-size:13px;color:#b9c6d2;line-height:1.4}
+  #keypad-display{background:#0d1512;color:var(--good);font-size:30px;letter-spacing:.5em;
+    text-align:center;border-radius:8px;padding:8px 0 8px .5em;margin-bottom:12px;
+    font-family:'Courier New',monospace;min-height:54px}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .keys button{font-size:20px;padding:11px 0;background:#232f3a;border-color:#43536a}
+  .keys button:active{background:#33465a}
+  .lock-panel.shake{animation:shake .4s}
+  @keyframes shake{20%{transform:translate(6px,-50%)}40%{transform:translate(-6px,-50%)}
+    60%{transform:translate(4px,-50%)}80%{transform:translate(-4px,-50%)}}
+  .dials{display:flex;gap:12px;justify-content:center;margin:6px 0 14px}
+  .dial{text-align:center}
+  .dial .wheel{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#46586e,#18222a);
+    border:3px solid var(--brass);display:flex;align-items:center;justify-content:center;
+    font-size:27px;color:#ffe9b0;margin:6px 0}
+  .dial button{padding:3px 14px;font-size:15px}
+  .overlay{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;
+    background:rgba(10,7,3,.72)}
+  .overlay[hidden]{display:none}
+  .sheet{width:min(620px,92%);background:linear-gradient(#332714,#221a10);
+    border:2.4px solid var(--brass);border-radius:18px;padding:30px 38px;text-align:center;
+    box-shadow:0 24px 70px rgba(0,0,0,.7)}
+  .sheet h2{margin:0 0 4px;font-size:36px;color:#ffe9b0;letter-spacing:.03em}
+  .sheet .tag{color:var(--dim);font-style:italic;margin-bottom:16px}
+  .sheet p{line-height:1.55;font-size:15.5px;text-align:left}
+  .sheet .big{font-size:17px;padding:12px 30px;background:#5a4520;border-color:var(--brass);color:#ffe9b0}
+  .score-table{margin:14px auto;border-collapse:collapse;font-size:16px}
+  .score-table td{padding:4px 18px;text-align:left}
+  .score-table td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+  .score-table .total td{border-top:1.6px solid var(--brass);font-size:21px;color:#ffe9b0}
+  .rank{font-size:64px;color:var(--brass);line-height:1}
+  kbd{background:#43331a;border:1px solid var(--line);border-bottom-width:2.4px;
+    border-radius:5px;padding:0 6px;font-family:inherit;font-size:.92em}
+  @media (max-width:900px){aside{width:230px}header h1{font-size:17px}}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <h1><small>An escape room in three rooms</small>The Ninth Bell Archive</h1>
-    <div id="meta"><div id="objective"></div><div id="clock">⏱ 00:00 · hints 0 · mistakes 0</div></div>
-  </header>
-  <div id="sceneWrap">
-    <svg id="scene" viewBox="0 0 1000 588" preserveAspectRatio="xMidYMid slice"></svg>
-    <div id="roomName"></div>
-    <div id="spots"></div>
-    <div id="win"><div class="card">
-      <h2>🔔 You escaped!</h2>
-      <p id="winText"></p>
-      <p style="margin-top:16px"><button class="act" id="again">Play a new archive</button></p>
-    </div></div>
-  </div>
-  <div id="below">
-    <div class="panel"><h2>Chronicle</h2><div id="log"></div></div>
-    <div class="panel">
-      <h2>Satchel <span style="letter-spacing:0;text-transform:none">(click two items to combine)</span></h2>
-      <div id="satchel"></div>
-      <div id="controls">
-        <input id="code" inputmode="numeric" maxlength="4" placeholder="CODE">
-        <button class="act" id="enterCode">Enter code</button>
-        <button class="act" id="hint">Hint (−50)</button>
-        <button class="act" id="restart">Restart</button>
-      </div>
-      <div id="levers"></div>
+    <div>
+      <h1>🔔 The Ninth Bell Archive</h1>
+      <div class="sub">three rooms · three locks · one way out</div>
     </div>
-  </div>
-  <footer>Every archive is seeded — add <code>?seed=anything</code> for a new set of codes and stars. Zero dependencies; sounds synthesized live.</footer>
+    <div class="stat"><b id="timer">00:00</b><span>TIME</span></div>
+    <div class="stat"><b id="score">1000</b><span>SCORE</span></div>
+    <button id="hint-btn" type="button" title="Tiered hint (H) — costs 40 points">💡 Hint</button>
+    <button id="mute-btn" type="button" aria-pressed="false" title="Toggle sound">🔊</button>
+    <button id="restart-btn" type="button" title="New run, new seed">↻ New run</button>
+  </header>
+  <main>
+    <section id="stage" aria-label="Room">
+      <div id="scene"></div>
+
+      <div class="lock-panel" id="keypad-panel" hidden role="dialog" aria-label="Keypad lock">
+        <h2>🔢 Keypad Door</h2>
+        <p>Four digits. The clues marked I · II · III · IV hide in plain sight in this room — count what each one shows.</p>
+        <div id="keypad-display" aria-live="polite">····</div>
+        <div class="keys" id="keypad-keys"></div>
+        <div class="row" style="margin-top:10px">
+          <button type="button" id="keypad-clear">Clear</button>
+          <button type="button" id="keypad-close">Step back (Esc)</button>
+        </div>
+      </div>
+
+      <div class="lock-panel" id="dial-panel" hidden role="dialog" aria-label="Dial toolbox">
+        <h2>🧰 Dial Toolbox</h2>
+        <p>Three dials, three hanging weights. The founder’s note said: <em>lightest first</em>.</p>
+        <div class="dials" id="dial-wheels"></div>
+        <div class="row">
+          <button type="button" id="dial-try">Try the dial</button>
+          <button type="button" id="dial-close">Step back (Esc)</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="start-overlay">
+        <div class="sheet">
+          <div style="font-size:52px">🔔</div>
+          <h2>The Ninth Bell Archive</h2>
+          <div class="tag">Eight bells hang in the tower. The ninth keeps this room — and you.</div>
+          <p>The archivist locked you in at dusk. Escape through three rooms:
+            the <b>Reading Room</b>, the <b>Mechanism Room</b> and the <b>Bell Chamber</b>.
+            Every code is hidden in plain sight, and every run deals a new seed —
+            count the clues, combine what you find, ring the bells in order.</p>
+          <p>🖱️ Click things to examine and use them · click two inventory items to combine them<br>
+             ⌨️ <kbd>Tab</kbd>+<kbd>Enter</kbd> works everywhere · <kbd>H</kbd> hint · <kbd>I</kbd> inventory ·
+             <kbd>1</kbd>–<kbd>3</kbd> rooms · <kbd>Esc</kbd> step back</p>
+          <p id="seed-line" style="text-align:center;color:var(--dim)"></p>
+          <button class="big" id="start-btn" type="button">Begin the escape</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="win-overlay" hidden>
+        <div class="sheet">
+          <div class="rank" id="win-rank">S</div>
+          <h2 id="win-title">You escaped!</h2>
+          <div class="tag" id="win-sub"></div>
+          <table class="score-table" id="win-table"></table>
+          <button class="big" id="again-btn" type="button">Play again — new seed</button>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <div id="room-name">THE READING ROOM</div>
+        <h2>OBJECTIVE</h2>
+        <div id="objective">Find a way into the locked drawer</div>
+      </div>
+      <div class="card">
+        <h2>INVENTORY</h2>
+        <div id="inventory" role="listbox" aria-label="Inventory"></div>
+        <div id="combine-hint">Click an item, then another, to combine them.</div>
+      </div>
+      <div class="card" id="journal-card">
+        <h2>JOURNAL</h2>
+        <div id="journal" aria-live="polite"></div>
+      </div>
+    </aside>
+  </main>
+  <nav id="rooms" aria-label="Rooms">
+    <button type="button" data-room="reading">📚 1 · Reading Room</button>
+    <button type="button" data-room="mechanism" disabled>⚙️ 2 · Mechanism Room 🔒</button>
+    <button type="button" data-room="bell" disabled>🔔 3 · Bell Chamber 🔒</button>
+  </nav>
 </div>
 <script type="module" src="src/main.js"></script>
 </body>

@@ -4,26 +4,40 @@
 [![rank](https://make.fun/badge/best-escape-room-game-20261221-1600/Xiadan-8872/best-escape-room-game-20261221-1600/rank.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600)
 [![reward](https://make.fun/badge/best-escape-room-game-20261221-1600/Xiadan-8872/best-escape-room-game-20261221-1600/reward.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600)
 
-**The Ninth Bell Archive** — a candlelit escape room in three rooms. You are locked in a
-midnight archive with one chained way out: read the harbour painting's corner numbers the
-way the lectern book directs to open the desk drawer (brass key, torn note); unlock the
-observatory and repeat the telescope's five-glyph constellation on the lever panel (silver
-key); combine candle and matches to light the pitch-dark cellar and fetch a fuse; then give
-the vault its power, its silver key, and the sum from the torn note — before the ninth bell.
+**The Ninth Bell Archive** is a three-room escape game. Eight bells hang in
+the tower; the ninth keeps the archive — and tonight it keeps you. Escape
+through the **Reading Room**, the **Mechanism Room** and the **Bell
+Chamber** before dawn, in about 10–15 minutes.
 
-Every code is derived from a seed and every clue is readable inside the rooms, so each
-archive is provably solvable: `test.mjs` plays a full escape for hundreds of seeds and
-checks that wrong codes, wrong levers and locked doors all refuse properly. Timed scoring
-with hint and mistake penalties (S/A/B/C grades), staged hints, an objective line that
-always names the next step, synthesized WebAudio sounds, zero dependencies, no build step.
-Add `?seed=anything` for a fresh archive with new codes and new stars.
+Every run deals a new seed (`?seed=anything`), and every lock is re-dealt
+with it — but every clue is hidden in plain sight, in the room itself:
 
-## Run it
+- 🔢 A **keypad door** whose four digits are counts you can see: bells in
+  the founder's portrait (I), the stopped clock's hour (II), red book
+  spines (III), lit mantel candles (IV).
+- 🧰 A **dial toolbox** opened by the founder's rule — the three hanging
+  counterweights, lightest first.
+- 🔔 Four **bells** to ring in the order written in absurdly small sheet
+  music, and an iron exit lock whose key waits in the dark.
+
+Between the locks: a rusty key that wants oil, a lens that wants a frame,
+a flashlight that wants a battery — click two inventory items to combine
+them. A timer, a score (escape + time bonus − hints − wrong attempts),
+tiered hints that cost points, an objective tracker, a journal of
+everything you learn, and procedural WebAudio bells, clicks and creaks.
+
+## Play
 
 ```sh
 node serve.ts        # then open http://localhost:8080
-node test.mjs        # engine tests: solvability, refusals, scoring
+node test.mjs        # engine + scene tests: seeded locks, full escape chain
 ```
+
+Mouse: click hotspots to examine and use; click two inventory items to
+combine. Keyboard: `Tab` + `Enter` everywhere, number keys on the keypad,
+`H` hint, `I` inventory, `1`–`3` rooms, `Esc` step back. Zero
+dependencies, no build step, no network — the whole game is static files
+under `game/`, with the pure puzzle engine in `game/src/engine.js`.
 
 ---
 

@@ -1,9 +1,13 @@
-// The Ninth Bell Archive hand-in program (Node 22+, stdlib only).
-// The game is the static site under game/. This program copies
-// game/ and screenshots/ into the grader's output directory and
-// writes dossier.json with the vendored make.fun library.
-// Locally: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// The Ninth Bell Archive hand-in program (Node 22+, standard library only).
+//
+// The game is the static site under game/ (index.html plus ES modules, no
+// build step, no network). This program copies game/ and screenshots/ into
+// the grader's output directory and writes dossier.json with the vendored
+// make.fun library, as the bounty requires. Locally, MAKEFUN_OUTPUT_DIR
+// stands in for /output:
+//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 // To play: node serve.ts  (http://localhost:8080)
+// Engine tests: node test.mjs
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,6 +24,8 @@ if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 }
 
+// The scorer's caps for this bounty: at most 4 screenshots of 256 KiB each,
+// and the dossier text budget below.
 const caps: DossierCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },

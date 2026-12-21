@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ninth Bell Archive — an escape room</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #0b0e1a; color: #e8e0c8; font-family: Georgia, 'Times New Roman', serif;
+         min-height: 100vh; display: flex; justify-content: center; padding: 18px; }
+  #app { width: min(1060px, 100%); }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 30px; letter-spacing: 1px; color: #f3d98b; text-shadow: 0 0 24px rgba(243,217,139,.35); }
+  h1 small { display: block; font-size: 13px; color: #9aa3c0; letter-spacing: 3px; text-transform: uppercase; }
+  #meta { text-align: right; font-size: 15px; color: #c9c2a8; }
+  #objective { color: #f3d98b; font-style: italic; }
+  #sceneWrap { position: relative; margin-top: 14px; border: 1px solid #3a4066; border-radius: 14px;
+               overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.6); aspect-ratio: 16/9.4; background: #141830; }
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hotspot { position: absolute; transform: translate(-50%,-50%); background: rgba(11,14,26,.72);
+             color: #f3d98b; border: 1px solid rgba(243,217,139,.55); border-radius: 999px;
+             padding: 6px 12px; font: 14px Georgia, serif; cursor: pointer; white-space: nowrap;
+             transition: all .15s; backdrop-filter: blur(2px); }
+  .hotspot:hover { background: rgba(243,217,139,.92); color: #1a1405; box-shadow: 0 0 18px rgba(243,217,139,.6); }
+  .hotspot::before { content: '✦ '; opacity: .8; }
+  #roomName { position: absolute; left: 16px; top: 12px; font-size: 15px; letter-spacing: 4px;
+              text-transform: uppercase; color: rgba(232,224,200,.85); text-shadow: 0 2px 8px #000; }
+  #below { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-top: 14px; }
+  @media (max-width: 760px) { #below { grid-template-columns: 1fr; } }
+  .panel { background: #12162c; border: 1px solid #2c3257; border-radius: 12px; padding: 14px 16px; }
+  .panel h2 { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #9aa3c0; margin-bottom: 10px; }
+  #log { height: 148px; overflow-y: auto; font-size: 15.5px; line-height: 1.5; }
+  #log p { margin-bottom: 7px; }
+  #log p:last-child { color: #f3d98b; }
+  #satchel { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; }
+  .item { background: #1b2142; border: 1px solid #3a4066; border-radius: 10px; padding: 7px 11px;
+          font-size: 14.5px; cursor: pointer; color: #e8e0c8; font-family: inherit; }
+  .item.sel { border-color: #f3d98b; box-shadow: 0 0 12px rgba(243,217,139,.45); }
+  .empty { color: #7c84a8; font-style: italic; font-size: 14.5px; }
+  #controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  #code { background: #0b0e1a; border: 1px solid #3a4066; color: #f3d98b; border-radius: 8px;
+          padding: 8px 10px; font: 18px 'Courier New', monospace; width: 120px; letter-spacing: 4px; text-align: center; }
+  button.act { background: #2a2f52; color: #e8e0c8; border: 1px solid #4a5178; border-radius: 8px;
+               padding: 8px 14px; font: 15px Georgia, serif; cursor: pointer; }
+  button.act:hover { background: #f3d98b; color: #1a1405; }
+  #levers { display: none; gap: 7px; margin-top: 12px; flex-wrap: wrap; }
+  .lever { width: 52px; height: 52px; font-size: 24px; border-radius: 10px; background: #1b2142;
+           color: #f3d98b; border: 1px solid #4a5178; cursor: pointer; }
+  .lever:hover { background: #f3d98b; color: #1a1405; }
+  #win { position: absolute; inset: 0; display: none; place-items: center; text-align: center;
+         background: radial-gradient(ellipse at center, rgba(20,24,48,.55), rgba(5,6,14,.92)); }
+  #win .card { padding: 30px 44px; }
+  #win h2 { font-size: 42px; color: #f3d98b; margin-bottom: 10px; }
+  #win p { font-size: 18px; line-height: 1.6; }
+  footer { margin-top: 14px; color: #7c84a8; font-size: 13.5px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1><small>An escape room in three rooms</small>The Ninth Bell Archive</h1>
+    <div id="meta"><div id="objective"></div><div id="clock">⏱ 00:00 · hints 0 · mistakes 0</div></div>
+  </header>
+  <div id="sceneWrap">
+    <svg id="scene" viewBox="0 0 1000 588" preserveAspectRatio="xMidYMid slice"></svg>
+    <div id="roomName"></div>
+    <div id="spots"></div>
+    <div id="win"><div class="card">
+      <h2>🔔 You escaped!</h2>
+      <p id="winText"></p>
+      <p style="margin-top:16px"><button class="act" id="again">Play a new archive</button></p>
+    </div></div>
+  </div>
+  <div id="below">
+    <div class="panel"><h2>Chronicle</h2><div id="log"></div></div>
+    <div class="panel">
+      <h2>Satchel <span style="letter-spacing:0;text-transform:none">(click two items to combine)</span></h2>
+      <div id="satchel"></div>
+      <div id="controls">
+        <input id="code" inputmode="numeric" maxlength="4" placeholder="CODE">
+        <button class="act" id="enterCode">Enter code</button>
+        <button class="act" id="hint">Hint (−50)</button>
+        <button class="act" id="restart">Restart</button>
+      </div>
+      <div id="levers"></div>
+    </div>
+  </div>
+  <footer>Every archive is seeded — add <code>?seed=anything</code> for a new set of codes and stars. Zero dependencies; sounds synthesized live.</footer>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
